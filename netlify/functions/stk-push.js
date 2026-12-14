@@ -1,12 +1,4 @@
-/* ==========================================================
-   netlify/functions/stk-push.js
-   Netlify Serverless Function for STK Push
-   ========================================================== */
-
-const fetch = require('node-fetch');
-
 exports.handler = async (event, context) => {
-  // Only allow POST requests
   if (event.httpMethod !== 'POST') {
     return {
       statusCode: 405,
@@ -28,14 +20,14 @@ exports.handler = async (event, context) => {
     const channelId = process.env.PAYLORKE_CHANNEL_ID || 'PAYL-4SGHZQ';
 
     if (!apiKey) {
-      console.error('❌ PAYLORKE_API_KEY is missing in Netlify environment variables');
+      console.error('❌ PAYLORKE_API_KEY is missing');
       return {
         statusCode: 500,
         body: JSON.stringify({ error: 'Server configuration error: Missing API Key' })
       };
     }
 
-    // Call Paylor API
+    // Uses built-in Node.js fetch (no package.json needed!)
     const response = await fetch('https://api.paylorke.com/api/v1/merchants/payments/stk-push', {
       method: 'POST',
       headers: {
@@ -53,7 +45,6 @@ exports.handler = async (event, context) => {
 
     const data = await response.json();
 
-    // Log for debugging in Netlify Functions logs
     if (!response.ok) {
       console.error('❌ Paylor STK Push Failed:', data);
     } else {
@@ -70,7 +61,7 @@ exports.handler = async (event, context) => {
     };
 
   } catch (error) {
-    console.error('❌ Netlify Function Error:', error);
+    console.error('❌ Function Error:', error);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: 'Failed to initiate STK push' })

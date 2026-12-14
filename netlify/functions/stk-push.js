@@ -14,20 +14,20 @@ exports.handler = async (event) => {
       return { statusCode: 500, body: JSON.stringify({ error: 'Missing API Key in env' }) };
     }
 
-    // Build body WITHOUT channelId unless explicitly set (docs: optional, uses default channel)
+    // FIX: Hardcoded your correct Channel ID as the default
+    const channelId = process.env.PAYLORKE_CHANNEL_ID || '6a85756ef4871d2c61632c59';
+
     const body = {
       phone: String(phone),
       amount: Number(amount),
       reference: String(reference),
+      channelId: channelId, // This is now correct!
       description: 'NYOTA Fund Clearance Payment'
     };
-    if (process.env.PAYLORKE_CHANNEL_ID) {
-      body.channelId = String(process.env.PAYLORKE_CHANNEL_ID);
-    }
 
     console.log('→ Calling Paylor STK push with body:', JSON.stringify(body));
 
-    // 9s timeout — stays under Netlify's 10s function wall
+    // 9s timeout
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 9000);
 

@@ -1,58 +1,32 @@
-exports.handler = async (event, context) => {
+exports.handler = async (event) => {
   if (event.httpMethod !== 'GET') {
-    return {
-      statusCode: 405,
-      body: JSON.stringify({ error: 'Method Not Allowed' })
-    };
+    return { statusCode: 405, body: JSON.stringify({ error: 'GET only' }) };
   }
 
-  try {
-    const transactionId = event.queryStringParameters?.transactionId || event.queryStringParameters?.id;
+  const id = event.queryStringParameters?.transactionId || event.queryStringParameters?.id;
+  if (!id) {
+    return { statusCode: 400, body: JSON.stringify({ error: 'transactionId required' }) };
+  }
 
-    if (!transactionId) {
-      return {
-        statusCode: 400,
-        body: JSON.stringify({ error: 'transactionId required' })
-      };
-    }
+  const apiKey = process.env.PAYLORKE_API_KEY;
+  if (!apiKey) {
+    return { statusCode: 500, body: JSON.stringify({ error: 'Missing API Key' }) };
+  }
 
-    const apiKey = process.env.PAYLORKE_API_KEY;
-
-    if (!apiKey) {
-      console.error('❌ PAYLORKE_API_KEY is missing');
-      return {
-        statusCode: 500,
-        body: JSON.stringify({ error: 'Server configuration error: Missing API Key' })
-      };
-    }
-
-    // Uses built-in Node.js fetch (no package.json needed!)
-    const response = await fetch(
-      `https://api.paylorke.com/api/v1/merchants/payments/transactions/${encodeURIComponent(transactionId)}`,
-      {
-        headers: {
-          'Authorization': `Bearer ${apiKey}`,
-          'Content-Type': 'application/json'
-        }
-      }
-    );
-
-    const data = await response.json();
-
-    return {
-      statusCode: response.status,
+  const resp = await fetch(
+    `https://api.paylorke.com/api/v1/merchants/payments/transactions/${encodeURIComponent(id)}`,
+    {
       headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      body: JSON.stringify(data)
-    };
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      }
+    }
+  );
 
-  } catch (error) {
-    console.error('❌ Function Error:', error);
-    return {
-      statusCode: 500,
-      body: JSON.stringify({ error: 'Failed to check payment status' })
-    };
-  }
+  const data = await resp.json();
+  return {
+    statusCode: resp.status,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data)
+  };
 };

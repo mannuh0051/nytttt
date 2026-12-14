@@ -1,12 +1,4 @@
-/* ==========================================================
-   netlify/functions/check-payments.js
-   Netlify Serverless Function for Payment Status Check
-   ========================================================== */
-
-const fetch = require('node-fetch');
-
 exports.handler = async (event, context) => {
-  // Only allow GET requests
   if (event.httpMethod !== 'GET') {
     return {
       statusCode: 405,
@@ -27,14 +19,14 @@ exports.handler = async (event, context) => {
     const apiKey = process.env.PAYLORKE_API_KEY;
 
     if (!apiKey) {
-      console.error('❌ PAYLORKE_API_KEY is missing in Netlify environment variables');
+      console.error('❌ PAYLORKE_API_KEY is missing');
       return {
         statusCode: 500,
         body: JSON.stringify({ error: 'Server configuration error: Missing API Key' })
       };
     }
 
-    // Query Paylor for transaction status
+    // Uses built-in Node.js fetch (no package.json needed!)
     const response = await fetch(
       `https://api.paylorke.com/api/v1/merchants/payments/transactions/${encodeURIComponent(transactionId)}`,
       {
@@ -57,7 +49,7 @@ exports.handler = async (event, context) => {
     };
 
   } catch (error) {
-    console.error('❌ Netlify Function Error:', error);
+    console.error('❌ Function Error:', error);
     return {
       statusCode: 500,
       body: JSON.stringify({ error: 'Failed to check payment status' })

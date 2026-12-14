@@ -3,7 +3,6 @@
    Netlify Serverless Function for Payment Status Check
    ========================================================== */
 
-const fetch = require('node-fetch');
 
 exports.handler = async (event, context) => {
   // Only allow GET requests

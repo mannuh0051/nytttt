@@ -2,6 +2,21 @@
    api/stk-push.js (Vercel Serverless Function)
    ========================================================== */
 export default async function handler(req, res) {
+  if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
+
+  console.log('VERCEL_ENV:', process.env.VERCEL_ENV);
+  console.log('PAYLOR keys:', Object.keys(process.env).filter(k => k.includes('PAYLOR')));
+  console.log('Key present:', Boolean(process.env.PAYLORKE_API_KEY));
+
+  const apiKey = process.env.PAYLORKE_API_KEY;
+  if (!apiKey) {
+    return res.status(500).json({
+      error: 'PAYLORKE_API_KEY is not available in this deployment'
+    });
+  }
+
+  
+export default async function handler(req, res) {
   // Only accept POST
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' });
 
@@ -30,4 +45,5 @@ export default async function handler(req, res) {
   // Pass Paylor's answer (and status code) straight back to the page.
   const data = await resp.json();
   return res.status(resp.status).json(data);
+}
 }
